@@ -18,7 +18,7 @@ ld laby_jean.o -o laby_jean
 ./laby_jean
 ```
 
-Testé avec NASM 2.16.01 et GNU ld sous Linux x86-64 : compilation sans erreur ni avertissement (`-w+all`).
+Testé avec NASM 3.01 et GNU ld sous Linux x86-64 : compilation sans erreur ni avertissement (`-w+all`).
 
 ## 3. Commandes
 
