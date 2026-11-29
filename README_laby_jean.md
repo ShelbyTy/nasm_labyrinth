@@ -88,8 +88,9 @@ Conformément à la consigne, toute utilisation d'IA générative est déclarée
 | Claude Opus 5.5 | 26/11/2026 | Je lui ai donné l'énoncé du DM et les annexes du cours. Il a généré le programme complet, le docstring, les commentaires et la première version de ce README. |
 | Claude Sonnet 5.5 | 26/11/2026 | Reformulation et raccourcissement des commentaires du fichier `.asm`, sans modifier le code (code machine vérifié identique). |
 | Claude Sonnet 5.5 | 26 au 29/11/2026 | Aide à l'installation de l'environnement (WSL, NASM, VS Code), explication du code procédure par procédure, version algorithmique, quiz et simulation d'oral, vérification de la compilation et de la conformité au sujet avant le rendu. |
+| Claude Sonnet 5.5 | 27/11/2026 | Rédaction du `README.md` court de présentation du dépôt GitHub (description, compilation, commandes, lien vers ce rapport). |
 | Claude Sonnet 5.5 | 26 au 29/11/2026 | Correction des avertissements de NASM 3.01 par passage à l'adressage relatif (`default rel` et `lea`) dans le code, et commits git. |
-| Claude Opus 5.5 | 29/11/2026 | Relecture finale de la conformité au sujet et ajout de la ligne précédente dans cette section. |
+| Claude Opus 5.5 | 29/11/2026 | Relecture finale de la conformité au sujet et ajout dans cette section des lignes sur le `README.md` court et sur la correction des avertissements NASM 3.01. |
 
 **Ce que l'IA a produit :**
 
@@ -98,7 +99,7 @@ Conformément à la consigne, toute utilisation d'IA générative est déclarée
 3. **Correction d'un bug** de sa propre première version : la lecture par blocs de 16 octets perdait des commandes en cas de saisie multiple, elle a été remplacée par une lecture octet par octet.
 4. **Adaptation à NASM 3.01** : passage à l'adressage relatif (`default rel`, `lea`) pour supprimer les avertissements de compilation.
 5. **Tests** : écriture et exécution de scénarios automatisés, calcul du chemin le plus court (24 coups).
-6. **Rédaction du README.**
+6. **Rédaction des README** : ce rapport et le `README.md` court de présentation du dépôt.
 7. **Explications** des notions (flags, sauts conditionnels, adressage, boucles, appels système) pour que je comprenne le code.
 
 **Ce que j'ai fait moi-même :**
