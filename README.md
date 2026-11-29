@@ -17,4 +17,4 @@ Atteignez la sortie `S` en moins de 50 coups.
 
 ## Documentation
 
-Le rapport complet du DM (fonctionnalités, choix de conception, tests, déclaration d'usage de l'IA) est dans [README_laby_jean.md](README_laby_jean.md).
+Le rapport complet du DM (fonctionnalités, choix de conception, tests, déclaration d'usage de l'IA) est dans [laby_jean.md](laby_jean.md).

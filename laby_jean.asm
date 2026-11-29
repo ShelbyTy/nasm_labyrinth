@@ -18,7 +18,7 @@
 ;  Le @ n'est dessiné qu'à l'affichage, la grille n'est jamais modifiée.
 ;
 ;  Appels système : 0 = read, 1 = write, 60 = exit (aucune fonction externe).
-;  Usage de l'IA : voir README_laby_jean.md
+;  Usage de l'IA : voir laby_jean.md
 ; =============================================================================
 
 ; --- Constantes --------------------------------------------------------------

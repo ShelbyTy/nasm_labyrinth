@@ -90,7 +90,7 @@ Conformément à la consigne, toute utilisation d'IA générative est déclarée
 | Claude Sonnet 5.5 | 26 au 29/11/2026 | Aide à l'installation de l'environnement (WSL, NASM, VS Code), explication du code procédure par procédure, version algorithmique, quiz et simulation d'oral, vérification de la compilation et de la conformité au sujet avant le rendu. |
 | Claude Sonnet 5.5 | 27/11/2026 | Rédaction du `README.md` court de présentation du dépôt GitHub (description, compilation, commandes, lien vers ce rapport). |
 | Claude Sonnet 5.5 | 26 au 29/11/2026 | Correction des avertissements de NASM 3.01 par passage à l'adressage relatif (`default rel` et `lea`) dans le code, et commits git. |
-| Claude Opus 5.5 | 29/11/2026 | Relecture finale de la conformité au sujet et ajout dans cette section des lignes sur le `README.md` court et sur la correction des avertissements NASM 3.01. |
+| Claude Opus 5.5 | 29/11/2026 | Relecture finale de la conformité au sujet et ajout dans cette section des lignes sur le `README.md` court et sur la correction des avertissements NASM 3.01, renommage de ce rapport en `laby_jean.md` et mise à jour des liens qui y renvoient (commentaire d'en-tête du `.asm`, `README.md`). |
 
 **Ce que l'IA a produit :**
 
