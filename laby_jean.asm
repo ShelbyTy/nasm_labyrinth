@@ -5,15 +5,15 @@
 ;  Jeu de labyrinthe dans le terminal : le joueur (@) doit atteindre la sortie
 ;  (S) sans traverser les murs (#). Les cases vides sont des points (.).
 ;  Commandes (valider avec Entrée) : Z haut, Q gauche, S bas, D droite, A quitter.
-;  Fin de partie : victoire (score = nombre de déplacements), défaite si on
-;  atteint MAX_COUPS, ou abandon (A / Ctrl+D).
+;  Fin de partie : victoire (score = nombre de déplacements), défaite à
+;  MAX_COUPS déplacements, ou abandon (A / Ctrl+D).
 ;
 ;  Compiler : nasm -f elf64 laby_jean.asm -o laby_jean.o
 ;             ld laby_jean.o -o laby_jean
 ;             ./laby_jean
 ;
-;  Grille : 12 x 12 octets rangés ligne par ligne. La case (ligne, colonne) est
-;  à grille + ligne * 12 + colonne, donc la position du joueur est un index :
+;  Grille : 12 x 12 octets, ligne par ligne. La case (ligne, colonne) est à
+;  grille + ligne * 12 + colonne : la position du joueur est donc un index.
 ;  haut = -12, bas = +12, gauche = -1, droite = +1.
 ;  Le @ n'est dessiné qu'à l'affichage, la grille n'est jamais modifiée.
 ;
@@ -33,7 +33,7 @@ HAUTEUR         equ 12
 TAILLE_GRILLE   equ LARGEUR * HAUTEUR           ; 144 cases
 TAILLE_ECRAN    equ HAUTEUR * (LARGEUR + 1)     ; grille + un \n par ligne
 POS_DEPART      equ 1 * LARGEUR + 1             ; ligne 1, colonne 1
-MAX_COUPS       equ 50                          ; le chemin le plus court : 24
+MAX_COUPS       equ 50                          ; chemin le plus court : 24
 
 MUR             equ '#'
 SORTIE          equ 'S'
@@ -70,7 +70,7 @@ coups       dq 0            ; déplacements effectués
 msg_ptr     dq 0            ; message à afficher au prochain tour
 msg_len     dq 0            ; sa longueur (0 = aucun)
 
-; Textes ("_len equ $ - xxx" = longueur calculée à l'assemblage)
+; Textes ("_len equ $ - xxx" : longueur calculée à l'assemblage)
 efface          db 27, "[2J", 27, "[H"          ; séquence ANSI : efface l'écran
 efface_len      equ $ - efface
 
@@ -122,8 +122,8 @@ tampon_nombre   resb 20             ; chiffres d'un nombre
 ;  .text : code
 ; =============================================================================
 section .text
-default rel                             ; adressage relatif à RIP (NASM 3 déprécie l'absolu implicite)
-[warning -reloc-rel-dword]              ; accès RIP-relatif entre sections : normal, avertissement inutile
+default rel                             ; adressage relatif à RIP
+[warning -reloc-rel-dword]              ; réglage d'avertissement NASM 3
 global _start
 
 ; _start : boucle principale. Afficher -> lire -> déplacer -> tester la fin.
@@ -255,8 +255,8 @@ deplacer:
 
 
 ; lire_commande : AL = premier caractère de la ligne tapée, en minuscule
-; (LF si ligne vide, 0 si fin d'entrée). Lecture octet par octet : le reste de
-; la ligne est jeté, donc "zzzz" ne compte qu'une fois.
+; (LF si ligne vide, 0 si fin d'entrée). Lecture octet par octet : le reste
+; de la ligne est jeté, donc "zzzz" ne compte qu'une fois.
 lire_commande:
     push rbx
 
@@ -316,7 +316,7 @@ afficher_plateau:
     mov rdx, TAILLE_ECRAN
     call ecrire
 
-    lea rsi, [txt_coups]                  ; "Coups : n / 50"
+    lea rsi, [txt_coups]                ; "Coups : n / 50"
     mov rdx, txt_coups_len
     call ecrire
     mov rax, [coups]
@@ -383,7 +383,7 @@ construire_grille:
 afficher_nombre:
     push rbx
 
-    lea rsi, [tampon_nombre + 20]         ; on remplit le tampon par la fin
+    lea rsi, [tampon_nombre + 20]       ; on remplit le tampon par la fin
     mov rbx, 10
     xor rcx, rcx                        ; RCX = nombre de chiffres
 

@@ -13,12 +13,12 @@ Le joueur `@` part en haut à gauche et doit atteindre la sortie `S` en évitant
 ## 2. Compilation et exécution
 
 ```bash
-nasm -f elf64 laby_jean.asm -o laby_jean.o
+nasm -f elf64 -g laby_jean.asm -o laby_jean.o
 ld laby_jean.o -o laby_jean
 ./laby_jean
 ```
 
-Testé avec NASM 3.01 et GNU ld sous Linux x86-64 : compilation sans erreur ni avertissement (`-w+all`).
+Testé sous WSL (Ubuntu) avec NASM et GNU ld : compilation et exécution sans erreur. L'option `-g` est facultative (informations de débogage pour GDB).
 
 ## 3. Commandes
 
@@ -43,24 +43,31 @@ Majuscules et minuscules sont acceptées. Chaque commande est validée par Entr�
 | Compteur de coups | Variable `coups`, affichée à chaque tour (`Coups : n / 50`) |
 | Victoire avec score | Message `BRAVO ! ... en n coups.` quand le joueur atteint `S` |
 | Boucle jusqu'à victoire, abandon ou limite | Boucle `boucle_jeu`, limite `MAX_COUPS = 50` |
+| Pas de fonction externe | Aucune librairie, uniquement des appels système |
+| Code commenté | Docstring d'en-tête, commentaire par section et par procédure |
+
+Aucun bonus n'a été implémenté.
 
 ## 5. Choix de conception
 
-- **Position du joueur = un index.** La case (ligne, colonne) est à l'adresse `grille + ligne * 12 + colonne`. Monter revient à faire `-12`, descendre `+12`, gauche `-1`, droite `+1`. Un seul registre suffit pour la position.
-- **Le joueur n'est pas écrit dans la grille.** Il est ajouté seulement à l'affichage. La grille reste intacte (la case `S` n'est jamais écrasée).
-- **Contour de murs.** Le joueur ne peut pas sortir du tableau. Une vérification `cmp rbx, 144` / `jae` protège quand même contre une grille mal formée (un index négatif devient très grand en non signé, donc un seul test couvre les deux cas).
-- **Seuls les déplacements réussis sont comptés.** Heurter un mur affiche un message mais ne coûte pas de coup : le score correspond au nombre de déplacements réels, comme demandé.
-- **Limite de 50 coups.** Le chemin le plus court fait 24 coups, la limite laisse donc une marge d'erreur. La victoire est testée avant la limite : atteindre la sortie au 50e coup reste une victoire.
-- **Lecture octet par octet.** Le premier caractère de la ligne est la commande, le reste est ignoré jusqu'au saut de ligne. Taper `zzzz` ne compte que pour un seul déplacement.
-- **Fin d'entrée (Ctrl+D) traitée comme un abandon**, pour éviter une boucle infinie si `read` renvoie 0.
-- **Effacement de l'écran** par la séquence ANSI `ESC[2J ESC[H`, envoyée avec un simple `write` (pas de librairie).
-- **Affichage des nombres** par divisions successives par 10 (`div`), les restes donnant les chiffres de droite à gauche.
+- **Position du joueur = un index.** La case (ligne, colonne) est à l'adresse `grille + ligne * 12 + colonne`. Monter revient à faire `-12`, descendre `+12`, gauche `-1`, droite `+1`.
+- **Le joueur n'est pas écrit dans la grille.** Il est ajouté seulement à l'affichage, donc la case `S` n'est jamais écrasée.
+- **Contour de murs.** Le joueur ne peut pas sortir du tableau. Une vérification `cmp rbx, 144` / `jae` protège aussi contre un index négatif (très grand en non signé).
+- **Seuls les déplacements réussis sont comptés.** Heurter un mur n'ajoute pas de coup.
+- **Limite de 50 coups.** Le chemin le plus court fait 24 coups. La victoire est testée avant la limite : atteindre la sortie au 50e coup reste une victoire.
+- **Lecture octet par octet.** Le premier caractère de la ligne est la commande, le reste est ignoré jusqu'au saut de ligne.
+- **Ctrl+D traité comme un abandon**, pour éviter une boucle infinie quand `read` renvoie 0.
+- **Effacement de l'écran** par la séquence ANSI `ESC[2J ESC[H` envoyée avec `write`.
+- **Affichage des nombres** par divisions successives par 10 (`div`).
+- **Adressage relatif à RIP** (`default rel` et `lea`) pour accéder aux données.
 
 ## 6. Tests réalisés
 
+Des scénarios ont été exécutés de façon automatisée par l'IA (voir section 7), puis j'ai lancé et joué le programme moi-même dans mon terminal.
+
 | Test | Résultat attendu | Résultat |
 | --- | --- | --- |
-| Chemin minimal (24 coups, majuscules) | Victoire, score 24 | OK |
+| Chemin minimal (24 coups) | Victoire, score 24 | OK |
 | Q au départ (mur à gauche) | Message mur, compteur inchangé | OK |
 | Touche inconnue (X) | Message « Commande inconnue » | OK |
 | Entrée vide | Ignorée | OK |
@@ -69,30 +76,38 @@ Majuscules et minuscules sont acceptées. Chaque commande est validée par Entr�
 | Sortie atteinte exactement au 50e coup | Victoire | OK |
 | Ligne de 30 caractères | Un seul déplacement | OK |
 | Ctrl+D (fin d'entrée) | Abandon propre, code de retour 0 | OK |
-| Partie dans un vrai terminal | Fonctionnement identique | OK |
 
 ## 7. Usage de l'IA
 
 Conformément à la consigne, toute utilisation d'IA générative est déclarée ci-dessous.
 
-| Champ | Détail |
-| --- | --- |
-| Modèle | Claude Opus 4.5 (Anthropic), utilisé via l'application Claude |
-| Date | 26/11/2026 |
-| Contexte | Après avoir posé la structure du programme (sections `.data`, `.bss`, `.text`), la grille et la logique de déplacement vues en TD, j'ai sollicité l'IA pour m'aider sur l'affichage formaté de la grille, la conversion d'entier en ASCII et le débogage de la lecture clavier. |
+**Modèles utilisés (Anthropic, via l'application Claude) :**
+
+| Modèle | Date | Contexte |
+| --- | --- | --- |
+| Claude Opus 5.5 | 26/11/2026 | Je lui ai donné l'énoncé du DM et les annexes du cours. Il a généré le programme complet, le docstring, les commentaires et la première version de ce README. |
+| Claude Sonnet 5.5 | 26/11/2026 | Reformulation et raccourcissement des commentaires du fichier `.asm`, sans modifier le code (code machine vérifié identique). |
+| Claude Sonnet 5.5 | 26 au 29/11/2026 | Aide à l'installation de l'environnement (WSL, NASM, VS Code), explication du code procédure par procédure, version algorithmique, quiz et simulation d'oral, vérification de la compilation et de la conformité au sujet avant le rendu. |
+| Claude Sonnet 5.5 | 26 au 29/11/2026 | Correction des avertissements de NASM 3.01 par passage à l'adressage relatif (`default rel` et `lea`) dans le code, et commits git. |
+| Claude Opus 5.5 | 29/11/2026 | Relecture finale de la conformité au sujet et ajout de la ligne précédente dans cette section. |
 
 **Ce que l'IA a produit :**
 
-1. **Routine d'affichage complet (`construire_grille`)** : écriture de la double boucle parcourant les 12 lignes et 12 colonnes pour insérer le caractère `@` à l'index du joueur et les retours à la ligne (`\n`), ainsi que les séquences ANSI de nettoyage d'écran.
-2. **Conversion d'entier en texte (`div`)** : aide sur la boucle de divisions successives par 10 et l'ajout de `'0'` (`0x30`) pour afficher dynamiquement le compteur de coups et le score final.
-3. **Correction de bug sur `lire_commande`** : remplacement d'une lecture par bloc de 16 octets (qui perdait les commandes suivantes en cas de saisie multiple) par une lecture octet par octet jusqu'au caractère `10` (`\n`), avec gestion du `Ctrl+D` (`rax == 0`).
-4. **Aide à la documentation** : proposition de structure pour le docstring d'en-tête et ce fichier README.
+1. **Génération du code** : l'intégralité de `laby_jean.asm` (grille, variables, textes, procédures `deplacer`, `lire_commande`, `construire_grille`, `afficher_plateau`, `afficher_nombre`, `ecrire`, `quitter`).
+2. **Rédaction des commentaires et du docstring** d'en-tête, puis leur reformulation.
+3. **Correction d'un bug** de sa propre première version : la lecture par blocs de 16 octets perdait des commandes en cas de saisie multiple, elle a été remplacée par une lecture octet par octet.
+4. **Adaptation à NASM 3.01** : passage à l'adressage relatif (`default rel`, `lea`) pour supprimer les avertissements de compilation.
+5. **Tests** : écriture et exécution de scénarios automatisés, calcul du chemin le plus court (24 coups).
+6. **Rédaction du README.**
+7. **Explications** des notions (flags, sauts conditionnels, adressage, boucles, appels système) pour que je comprenne le code.
 
-**Ce que j'ai réalisé moi-même :**
+**Ce que j'ai fait moi-même :**
 
-1. **Définition des segments `.data` et `.bss`** : création du tableau d'octets `grille` (12 x 12 avec `DB`), déclaration des constantes (`MAX_COUPS` avec `equ`), rédaction des messages texte et calcul de leurs tailles (`$ - msg`), ainsi que la réservation des buffers avec `resb`.
-2. **Appels système de base (`read`, `write`, `exit`)** : écriture des appels `syscall` (`rax = 1` pour afficher les messages et la grille, `rax = 0` pour récupérer la saisie, `rax = 60` avec `xor rdi, rdi` pour quitter).
-3. **Logique de déplacement et contrôle de collision** : aiguillage des touches `Z/Q/S/D/A` (majuscules et minuscules) via `cmp` / `je`, calcul de l'index de destination (`-12`, `+12`, `-1`, `+1`), lecture de la case en mémoire via `[grille + rbx]`, blocage sur `#`, détection de la sortie `S` et gestion du compteur de coups (`inc`) jusqu'à la limite.
-4. **Compilation et tests** : assemblage avec `nasm -f elf64 -w+all`, édition des liens avec `ld` et vérification manuelle de chaque scénario (collisions, touches invalides, limite de coups, victoire).
+1. Choix du périmètre : fonctionnalités essentielles uniquement, sans bonus.
+2. Installation et configuration de l'environnement (WSL Ubuntu, NASM, VS Code).
+3. Compilation et exécution du programme, et test manuel du jeu.
+4. Étude du code et préparation à l'oral à l'aide d'explications et de quiz.
 
-**Ma compréhension du code :** je suis capable d'expliquer l'ensemble du programme, notamment l'adressage mémoire `[grille + rbx]`, l'impact de `cmp` et `test` sur les flags (`ZF`, `CF`, `SF`) pour les sauts conditionnels, les conventions de registres des appels système Linux (`rax`, `rdi`, `rsi`, `rdx`) et la conversion d'un nombre en ASCII avec `div`.
+Je n'ai pas écrit le code moi-même : j'en suis conscient, c'est pourquoi je l'ai étudié ligne par ligne afin de pouvoir l'expliquer.
+
+**Ma compréhension du code :** je suis capable d'expliquer l'adressage mémoire `[grille + rbx]`, l'effet de `cmp` et `test` sur les flags (`ZF`, `CF`, `SF`, `OF`) pour les sauts conditionnels, les conventions de registres des appels système Linux (`rax`, `rdi`, `rsi`, `rdx`) et la conversion d'un nombre en ASCII avec `div`.
